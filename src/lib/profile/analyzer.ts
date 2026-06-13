@@ -7,6 +7,7 @@ import { createGroq } from '@ai-sdk/groq';
 import { z } from 'zod';
 import type { EnrichedProfileData } from './githubFetcher';
 import type { CURISMScores, ACIDBreakdown, MasterScore } from './types';
+import { getTopLanguages } from './utils';
 
 const groq = createGroq({
     apiKey: process.env.GROQ_API_KEY,
@@ -180,10 +181,7 @@ function generateFallbackDescriptions(
     const scoreLabel = (s: number) => s >= 8 ? 'excellent' : s >= 6 ? 'good' : s >= 4 ? 'moderate' : 'limited';
 
     // Infer primary languages from languageBytes
-    const topLangs = Object.entries(data.languageBytes)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([lang]) => lang);
+    const topLangs = getTopLanguages(data.languageBytes, 5);
 
     return {
         archetype: `${topLangs[0] || 'General'} Developer × Solo Builder`,

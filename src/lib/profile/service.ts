@@ -17,6 +17,7 @@ import { computeAllCURISMScores } from '@/lib/profile/curismScorer';
 import { computeMasterScore } from '@/lib/profile/rankCalculator';
 // Import our custom error classes
 import { UserNotFoundError, GitHubRateLimitError } from '@/lib/errors';
+import { getTopLanguages } from '@/lib/profile/utils';
 
 export async function getOrAnalyzeProfile(username: string) {
     username = username.toLowerCase();
@@ -103,10 +104,7 @@ export async function getOrAnalyzeProfile(username: string) {
     } catch (e) {
         console.error(`[Profile Service] AI analysis failed for ${username}, using fallback:`, e);
         // The analyzer has its own fallback, but if the entire call throws, use a minimal fallback
-        const topLangs = Object.entries(githubData.languageBytes)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 3)
-            .map(([lang]) => lang);
+        const topLangs = getTopLanguages(githubData.languageBytes, 3);
 
         aiResult = {
             archetype: `${topLangs[0] || 'General'} Developer × Solo Builder`,
